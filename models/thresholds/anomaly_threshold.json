@@ -1,0 +1,14 @@
+{
+  "threshold": 0.03802536800503731,
+  "percentile": 99.5,
+  "score_mode": "max",
+  "val_fold": 9,
+  "normal_classes": [
+    "air_conditioner",
+    "children_playing",
+    "dog_bark",
+    "engine_idling",
+    "street_music"
+  ],
+  "n_val": 489
+}

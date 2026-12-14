@@ -1,0 +1,104 @@
+# =============================================================================
+# AcousticGuard - central configuration
+# Every script reads this file. Change values here, not inside the code.
+# =============================================================================
+
+project:
+  seed: 42
+
+# ---- Audio / spectrogram settings (shared by every model) -------------------
+audio:
+  sample_rate: 22050
+  window_seconds: 4.0        # window used for analysis of uploaded audio
+  hop_seconds: 2.0           # 50 % overlap
+  n_fft: 1024
+  hop_length: 256
+  n_mels: 128
+  fmin: 0.0
+  fmax: null                 # null = sample_rate / 2
+  top_db: 80.0               # dynamic range kept in the log-Mel image
+
+# ---- Dataset locations -------------------------------------------------------
+urbansound8k:
+  root: data/raw/UrbanSound8K
+  processed: data/processed/classification/urbansound8k
+  classes: [air_conditioner, car_horn, children_playing, dog_bark, drilling,
+            engine_idling, gun_shot, jackhammer, siren, street_music]
+
+sonyc:
+  root: data/raw/SONYC_UST            # folder containing annotations.csv + the audio folders
+  processed: data/processed/classification/sonyc
+  label_level: coarse                 # coarse (8 classes) or fine (23 classes)
+  volunteer_vote_threshold: 0.5       # a tag counts if >= 50 % of volunteers marked it
+  clip_seconds: 10.0                  # SONYC clips are 10 s; labels are clip-level
+
+# ---- Module A : classifier ---------------------------------------------------
+classifier:
+  channels: [32, 64, 128, 256]
+  hidden: 128
+  dropout: 0.4
+  epochs: 40
+  batch_size: 64
+  lr: 0.001
+  weight_decay: 0.0001
+  patience: 8                         # early stopping on validation macro-F1
+  num_workers: 2
+  use_class_weights: false
+  label_smoothing: 0.05
+  augment:                            # training data only
+    time_shift_s: 0.5
+    noise_prob: 0.5                   # chance of mixing background noise
+    snr_db_range: [0, 20]
+    freq_mask: 16                     # SpecAugment
+    time_mask: 40
+    n_masks: 2
+  sonyc_pooling: avgmax               # avg | avgmax  (avgmax helps short events)
+
+# ---- Module B : anomaly detector --------------------------------------------
+# "Anomaly" here means: DIFFERENT FROM THE NORMAL TRAINING SOUNDS.
+# It does NOT mean "dangerous". Edit the two lists to run other experiments.
+anomaly:
+  normal_classes:   [air_conditioner, children_playing, dog_bark, engine_idling, street_music]
+  abnormal_classes: [car_horn, drilling, gun_shot, jackhammer, siren]
+  channels: [32, 64, 128, 256]
+  latent_channels: 8                  # the bottleneck - keep it SMALL (see README)
+  epochs: 40
+  batch_size: 64
+  lr: 0.001
+  patience: 8
+  num_workers: 2
+  noise_augmentation: false           # set true for the ablation "AE + noise augmentation"
+  score_mode: max                     # mean | top5pct | max : how per-frame errors become one clip score
+  threshold_percentile: 99.5          # of validation clip scores (normal clips)
+  windows_per_hour: 1800              # 3600 s / 2 s hop, used for false-alarms/hour estimate
+
+# ---- Module C : noise analysis (uploaded audio, NO calibration) --------------
+noise:
+  interval_seconds: 1.0               # short-term level interval used for L10 / L50 / L90
+  fast_tau_seconds: 0.125             # "Fast" time weighting for LAFmax
+  calibration_offset_db: null         # null = relative levels only (dBFS(A)).
+                                      # If you ever measure a reference, put offset here:
+                                      # dB(A) estimate = dBFS(A) + offset
+  loud_margin_db: 10.0                # window LAeq is "loud" if > L90 + margin
+  peak_margin_db: 20.0                # ...or if its Fast-weighted PEAK is > L90 + this (catches short impulses)
+  cpcb_zone: residential              # only used when calibration_offset_db is set
+  cpcb_limits_db:                     # Noise Pollution (Regulation & Control) Rules, 2000
+    industrial:  {day: 75, night: 70}
+    commercial:  {day: 65, night: 55}
+    residential: {day: 55, night: 45}
+    silence:     {day: 50, night: 40}
+
+# ---- Decision engine --------------------------------------------------------
+decision:
+  dangerous_classes: [gun_shot, siren]     # known events that always raise a review alert
+  confidence_threshold: 0.60               # single-label models: min softmax probability
+  consecutive_anomaly_windows: 1           # raise to 2 to cut false alarms (needs >= 2 windows)
+
+# ---- Trained models used by the pipeline / dashboard ------------------------
+models:
+  classifier: models/classifier/urbansound8k/fold10/best.pt
+  anomaly: models/anomaly_detector/autoencoder.pt
+  anomaly_threshold: models/thresholds/anomaly_threshold.json
+
+paths:
+  reports: reports

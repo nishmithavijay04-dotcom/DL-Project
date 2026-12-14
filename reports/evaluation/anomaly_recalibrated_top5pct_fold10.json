@@ -1,0 +1,46 @@
+{
+  "threshold": 0.01573372259736061,
+  "n_normal": 493,
+  "n_abnormal": 344,
+  "roc_auc": 0.5908356526251238,
+  "pr_auc": 0.4808550177442812,
+  "false_positive_rate": 0.010141987829614604,
+  "est_false_alarms_per_hour": 18.255578093306287,
+  "recall_overall": 0.02616279069767442,
+  "per_class": {
+    "car_horn": {
+      "n": 33,
+      "recall_at_threshold": 0.030303030303030304,
+      "mean_score": 0.008762090466916561,
+      "roc_auc_vs_normal": 0.7872641219497203
+    },
+    "drilling": {
+      "n": 100,
+      "recall_at_threshold": 0.0,
+      "mean_score": 0.0037898963782936335,
+      "roc_auc_vs_normal": 0.3590060851926977
+    },
+    "gun_shot": {
+      "n": 32,
+      "recall_at_threshold": 0.15625,
+      "mean_score": 0.011216849088668823,
+      "roc_auc_vs_normal": 0.8649847870182555
+    },
+    "jackhammer": {
+      "n": 96,
+      "recall_at_threshold": 0.0,
+      "mean_score": 0.006416898220777512,
+      "roc_auc_vs_normal": 0.6814148073022314
+    },
+    "siren": {
+      "n": 83,
+      "recall_at_threshold": 0.03614457831325301,
+      "mean_score": 0.005912339314818382,
+      "roc_auc_vs_normal": 0.5815880153473937
+    }
+  },
+  "score_mode": "top5pct",
+  "percentile": 99.9,
+  "test_fold": 10,
+  "val_fold": 9
+}
