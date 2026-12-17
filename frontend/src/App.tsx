@@ -31,7 +31,17 @@ export default function App() {
   const [err, setErr] = useState("");
   const [name, setName] = useState<string>();
   const [seekReq, setSeekReq] = useState<number | null>(null);
-  const [st, setSt] = useState<Settings>({ thr: 0.25, margin: 10, consec: 1 });
+  const [st, setSt] = useState<Settings>({ thr: 0.25, margin: 10, consec: 1, classifier: "panns" });
+  const [fsdAvailable, setFsdAvailable] = useState(false);
+  useEffect(() => {
+    const request = new AbortController();
+    fetch("/api/health", { signal: request.signal })
+      .then((response) => response.ok ? response.json() : null)
+      .then((status) => setFsdAvailable(status?.modules?.fsd50k === true))
+      .catch(() => {});
+    return () => request.abort();
+  }, []);
+
   const nextId = useRef(1);
   const entry = items.find((i) => i.id === cur);
 
@@ -39,6 +49,7 @@ export default function App() {
     setBusy(true); setErr(""); setName(f.name);
     const form = new FormData();
     form.append("file", f); form.append("threshold", String(st.thr));
+    form.append("classifier", st.classifier);
     form.append("margin_db", String(st.margin)); form.append("consecutive", String(st.consec));
     try {
       const rsp = await fetch("/api/analyze", { method: "POST", body: form });
@@ -53,7 +64,7 @@ export default function App() {
   const listen = (t: number) => { setSeekReq(t); go("timeline"); };
 
   let page;
-  if (route === "home") page = <Home busy={busy} err={err} name={name} onPick={run} st={st} setSt={setSt} count={items.length} go={go} />;
+  if (route === "home") page = <Home busy={busy} err={err} name={name} onPick={run} st={st} setSt={setSt} count={items.length} go={go} fsdAvailable={fsdAvailable} />;
   else if (route === "history") page = <History items={items} current={cur} go={go} open={(id) => { setCur(id); go("summary"); }} />;
   else if (!entry) page = (
     <Panel className="grid place-items-center gap-4 py-16 text-center">
@@ -67,7 +78,7 @@ export default function App() {
   else if (route === "timeline") page = <Timeline e={entry} seekReq={seekReq} clearSeek={() => setSeekReq(null)} />;
   else if (route === "levels") page = <Levels e={entry} listen={listen} />;
   else if (route === "unusual") page = <Unusual e={entry} listen={listen} />;
-  else page = <Home busy={busy} err={err} name={name} onPick={run} st={st} setSt={setSt} count={items.length} go={go} />;
+  else page = <Home busy={busy} err={err} name={name} onPick={run} st={st} setSt={setSt} count={items.length} go={go} fsdAvailable={fsdAvailable} />;
 
   const NavButtons = (cls: string) => NAV.map(([id, label, Icon, needs]) => {
     const on = route === id, off = needs && !entry;

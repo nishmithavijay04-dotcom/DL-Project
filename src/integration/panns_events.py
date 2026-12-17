@@ -11,6 +11,8 @@ from pathlib import Path
 
 import numpy as np
 
+from src.integration.transients import GUNFIRE
+
 PANN_SR = 32000  # PANNs checkpoints expect 32 kHz audio
 
 # Very generic parent labels add noise to the result list, so they are hidden.
@@ -70,20 +72,95 @@ class PannsTagger:
         self.at = AudioTagging(checkpoint_path=None, device=device)
         self.labels = list(labels)
 
-    def tag_windows(self, windows: np.ndarray, sr: int, threshold: float = 0.25,
-                    top_k: int = 3, batch: int = 16) -> list[list[tuple[str, float]]]:
+    def infer_batches(self, windows: np.ndarray, sr: int, batch: int):
         import librosa
         from src.preprocessing.audio_loader import peak_normalize
-        out = []
+
         for i in range(0, len(windows), batch):
             x = np.stack([librosa.resample(peak_normalize(w), orig_sr=sr, target_sr=PANN_SR)
                           for w in windows[i:i + batch]]).astype(np.float32)
-            probs, _ = self.at.inference(x)
+            yield self.at.inference(x)
+
+    def tag_windows(self, windows: np.ndarray, sr: int, threshold: float = 0.25,
+                    top_k: int = 3, batch: int = 16) -> list[list[tuple[str, float]]]:
+        out = []
+        for probs, _ in self.infer_batches(windows, sr, batch):
             for p in probs:
                 hits = [(self.labels[j], float(p[j])) for j in np.argsort(-p)[:15]
                         if p[j] >= threshold and self.labels[j] not in GENERIC]
                 out.append(hits[:top_k])
         return out
+
+
+class TrainedPannsTagger:
+    """Apply a trained multi-label head to the shared CNN14 backbone."""
+
+    def __init__(self, backbone: PannsTagger, checkpoint_path: Path):
+        import torch
+        from torch import nn
+
+        checkpoint = torch.load(checkpoint_path, map_location="cpu", weights_only=True)
+        if checkpoint["smoke_run"] or checkpoint["sample_rate"] != PANN_SR:
+            raise ValueError("A full-run checkpoint for 32 kHz CNN14 is required")
+        self.backbone = backbone
+        self.labels = checkpoint["classes"]
+        self.thresholds = np.asarray(checkpoint["thresholds"], dtype=np.float32)
+        if self.thresholds.shape != (len(self.labels),):
+            raise ValueError("Expected one threshold per class")
+        self.head = nn.Sequential(nn.Linear(checkpoint["embedding_dim"], 256), nn.ReLU(),
+                                  nn.Dropout(0.3), nn.Linear(256, len(self.labels)))
+        self.head.load_state_dict(checkpoint["state_dict"])
+        self.head.eval()
+
+    def tag_windows(self, windows: np.ndarray, sr: int, batch: int = 16):
+        tags = []
+        for probabilities in self._probabilities(windows, sr, batch):
+            tags.extend([(self.labels[i], float(p[i])) for i in np.flatnonzero(p >= self.thresholds) if self.labels[i] not in GENERIC]
+                        for p in probabilities)
+        return tags
+
+    def _probabilities(self, windows, sr, batch):
+        import torch
+
+        for _, embeddings in self.backbone.infer_batches(windows, sr, batch):
+            with torch.inference_mode():
+                yield self.head(torch.from_numpy(embeddings)).sigmoid().numpy()
+
+    def review_gunfire(self, y: np.ndarray, sr: int, peaks: np.ndarray, alerts: list[dict]) -> list[dict]:
+        """Apply the trained gunfire threshold to focused clips around prominent peaks."""
+        from src.preprocessing.audio_loader import fix_length
+
+        if GUNFIRE not in self.labels:
+            return []
+        covered = np.zeros(len(peaks), dtype=bool)
+        for alert in alerts:
+            if GUNFIRE in alert["labels"]:
+                covered |= (peaks / sr >= alert["start"]) & (peaks / sr <= alert["end"])
+        candidates = peaks[~covered]
+        if not len(candidates):
+            return []
+        # Bound extra CNN work while still checking the strongest bursts in a busy file.
+        limit = max(4, int(np.ceil(len(y) / sr)))
+        strength = np.abs(y[candidates])
+        candidates = np.sort(candidates[np.argsort(-strength, kind="stable")[:limit]])
+        starts = np.maximum(candidates - round(0.16 * sr), 0)
+        ends = np.minimum(starts + round(1.2 * sr), len(y))
+        index = self.labels.index(GUNFIRE)
+        review_alerts = []
+        batch_size = 16
+        for offset in range(0, len(candidates), batch_size):
+            batch = slice(offset, offset + batch_size)
+            # Zero padding keeps the input shape the same as in the regular tagging pass.
+            windows = np.stack([fix_length(y[a:b], 4 * sr) for a, b in zip(starts[batch], ends[batch])])
+            scores = next(self._probabilities(windows, sr, batch_size))[:, index]
+            passed = scores >= self.thresholds[index]
+            for a, b, peak in zip(starts[batch][passed], ends[batch][passed], candidates[batch][passed]):
+                review_alerts.append(
+                    {"kind": "danger", "labels": [GUNFIRE], "text": f"Possible {GUNFIRE}",
+                     "start": round(int(a) / sr, 3), "end": round(int(b) / sr, 3),
+                     "peak_s": round(int(peak) / sr, 3)}
+                )
+        return review_alerts
 
 
 def summarize(tags, starts_s, ends_s, max_sounds: int = 12):
@@ -102,11 +179,12 @@ def summarize(tags, starts_s, ends_s, max_sounds: int = 12):
             else:
                 runs.append(run); run = [i]
         runs.append(run)
-        ranges = [[round(float(starts_s[r[0]]), 1), round(float(ends_s[r[-1]]), 1)] for r in runs]
+        ranges = [[float(starts_s[r[0]]), float(ends_s[r[-1]])] for r in runs]
         danger = lab in DANGEROUS
         sounds.append({"label": lab, "confidence": round(max(d["probs"]), 3), "windows": len(d["idx"]),
                        "ranges": ranges, "danger": danger})
         if danger:
-            alerts += [{"kind": "danger", "start": a, "end": b, "text": f"Possible {lab}"} for a, b in ranges]
+            alerts += [{"kind": "danger", "start": a, "end": b, "text": f"Possible {lab}", "labels": [lab]}
+                       for a, b in ranges]
     sounds.sort(key=lambda s: -s["confidence"])
     return sounds[:max_sounds], alerts

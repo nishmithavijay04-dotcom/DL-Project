@@ -1,6 +1,13 @@
 export interface Sound { label: string; confidence: number; windows: number; ranges: [number, number][]; danger: boolean }
-export interface Alert { kind: "danger" | "anomaly" | "loud"; start: number; end: number; text: string }
+export interface Alert { kind: "danger" | "anomaly" | "loud"; start: number; end: number; text: string; labels?: string[]; peak_s?: number }
+export type Classifier = "panns" | "sonyc" | "fsd50k";
+export const CLASSIFIER_LABELS: Record<Classifier, string> = {
+  panns: "Broad sound tags (PANNs)",
+  sonyc: "Trained urban sounds (SONYC)",
+  fsd50k: "Trained broad sound tags (FSD50K)",
+};
 export interface Result {
+  classifier?: Classifier;
   file: string; duration: number; sounds: Sound[]; alerts: Alert[];
   noise: { unit: string; LAeq: number; LAFmax: number; L10: number; L50: number; L90: number; character: string;
            spread: number; episodes: number; times: number[]; levels: number[]; above: boolean[] };
@@ -10,6 +17,12 @@ export interface Result {
 export interface Entry { id: number; name: string; when: Date; result: Result; url: string }
 
 export const mmss = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+export const mmssTenth = (s: number) => {
+  const tenths = Math.round(s * 10);
+  return `${mmss(Math.floor(tenths / 10))}.${tenths % 10}`;
+};
+export const reviewStart = (a: { start: number; peak_s?: number }) =>
+  a.peak_s === undefined ? a.start : Math.max(0, a.peak_s - 0.3);
 export const secs = (s: number) => (s >= 90 ? `${(s / 60).toFixed(1)} minutes` : `${Math.round(s)} seconds`);
 export const confWord = (c: number) => (c >= 0.7 ? "very likely" : c >= 0.5 ? "likely" : "possible");
 export const totalSeconds = (s: Sound) => s.ranges.reduce((a, [x, y]) => a + (y - x), 0);
@@ -58,15 +71,15 @@ export const friendly = (label: string) => {
 };
 
 export const anomalyAlerts = (r: Result) => r.alerts.filter((a) => a.kind === "anomaly");
-export const dangerSounds = (r: Result) => r.sounds.filter((s) => s.danger);
+export const dangerAlerts = (r: Result) => r.alerts.filter((a) => a.kind === "danger");
 
 export function verdict(r: Result) {
-  const d = dangerSounds(r), n = anomalyAlerts(r).length;
+  const d = dangerAlerts(r), n = anomalyAlerts(r).length;
   const check = d.length > 0 || n > 0;
   const top = r.sounds.slice(0, 3).map((s) => s.label.toLowerCase());
   const list = top.length > 1 ? `${top.slice(0, -1).join(", ")} and ${top[top.length - 1]}` : top[0];
   const parts = [top.length ? `This recording is mostly ${list}.` : "No clear sounds were recognised in this recording."];
-  if (d.length) parts.push(`${d.map((s) => s.label).join(" and ")} may have been heard, so a person should listen to it.`);
+  if (d.length) parts.push("Listen to the possible hazard sounds flagged for review.");
   if (n) parts.push(`${n} moment${n > 1 ? "s" : ""} sounded different from the everyday sounds the system knows.`);
   if (!check) parts.push("Nothing stood out as unusual.");
   return { check, title: check ? "Worth a closer listen" : "Looks normal", text: parts.join(" ") };
@@ -85,10 +98,10 @@ export function loudest(r: Result) {
 }
 
 export function timeline(r: Result) {
-  const ev: { start: number; end: number; title: string; text: string; tone: "danger" | "anomaly" | "loud" | "sound" }[] = [];
-  r.sounds.forEach((s) => s.ranges.forEach(([a, b]) =>
-    ev.push({ start: a, end: b, title: s.label, text: `${confWord(s.confidence)} heard here`, tone: s.danger ? "danger" : "sound" })));
-  r.alerts.filter((a) => a.kind !== "danger").forEach((a) =>
-    ev.push({ start: a.start, end: a.end, title: a.kind === "loud" ? "Sudden loud moment" : "Unusual sound", text: a.text, tone: a.kind }));
+  const titles = { danger: "Possible hazard sound", anomaly: "Unusual sound", loud: "Sudden loud moment" };
+  const ev: { start: number; end: number; peak_s?: number; title: string; text: string; tone: Alert["kind"] | "sound" }[] = [];
+  r.sounds.filter((s) => !s.danger).forEach((s) => s.ranges.forEach(([a, b]) =>
+    ev.push({ start: a, end: b, title: s.label, text: `${confWord(s.confidence)} heard here`, tone: "sound" })));
+  r.alerts.forEach((a) => ev.push({ ...a, title: titles[a.kind], tone: a.kind }));
   return ev.sort((x, y) => x.start - y.start);
 }

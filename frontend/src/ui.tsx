@@ -69,32 +69,69 @@ export function Spectrum({ r, time, onSeek }: { r: Result; time: number; onSeek:
   const cv = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const c = cv.current, S = r.spectrogram;
-    if (!c || !S.length) return;
-    const H = S.length, W = S[0].length;
-    c.width = W; c.height = H;
-    const ctx = c.getContext("2d")!, img = ctx.createImageData(W, H);
-    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-      const v = S[H - 1 - y][x], i = (y * W + x) * 4;
-      img.data[i] = Math.round(255 * Math.max(0, (v - 0.75) * 4));
-      img.data[i + 1] = Math.round(30 + 225 * Math.pow(v, 1.4));
-      img.data[i + 2] = Math.round(45 + 210 * Math.pow(v, 0.8));
-      img.data[i + 3] = 255;
+    if (!c || !S.length || !S[0].length) return;
+    const height = S.length, width = S[0].length;
+    c.width = width;
+    c.height = height;
+    const ctx = c.getContext("2d");
+    if (!ctx) return;
+    const img = ctx.createImageData(width, height);
+    const palette = [[4, 10, 21], [19, 46, 99], [0, 122, 153], [55, 214, 209], [255, 244, 171]];
+    for (let y = 0; y < height; y++) {
+      for (let x = 0; x < width; x++) {
+        const value = Math.min(1, Math.max(0, S[height - 1 - y][x]));
+        const color = Math.pow(value, 0.75) * (palette.length - 1);
+        const band = Math.min(Math.floor(color), palette.length - 2);
+        const mix = color - band;
+        const pixel = (y * width + x) * 4;
+        for (let channel = 0; channel < 3; channel++) {
+          img.data[pixel + channel] = palette[band][channel] * (1 - mix) + palette[band + 1][channel] * mix;
+        }
+        img.data[pixel + 3] = 255;
+      }
     }
     ctx.putImageData(img, 0, 0);
   }, [r]);
   const env = r.envelope, n = env.length;
   const wave = useMemo(() => env.map((v, i) => `${i === 0 ? "M" : "L"}${i} ${30 - v * 28}`).join("") +
                              [...env].reverse().map((v, i) => `L${n - 1 - i} ${30 + v * 28}`).join("") + "Z", [env, n]);
-  const pos = `${Math.min(100, (time / r.duration) * 100)}%`;
+  const pos = r.duration > 0 ? Math.min(100, Math.max(0, time / r.duration * 100)) : 0;
+  const ticks = r.duration >= 12 ? [0, 0.25, 0.5, 0.75, 1] : r.duration >= 2 ? [0, 0.5, 1] : [0, 1];
+  const formatTime = (seconds: number) => r.duration < 10 ? `${seconds.toFixed(1)} s` : mmss(seconds);
   return (
-    <div className="relative cursor-pointer overflow-hidden rounded-xl" role="presentation"
-         onClick={(e) => { const b = e.currentTarget.getBoundingClientRect(); onSeek(((e.clientX - b.left) / b.width) * r.duration); }}>
-      <canvas ref={cv} className="block h-[200px] w-full" />
-      <svg viewBox={`0 0 ${n} 60`} preserveAspectRatio="none" className="block h-[60px] w-full bg-[#050c13]"><path d={wave} fill="var(--color-deep)" /></svg>
-      <div className="pointer-events-none absolute inset-y-0 w-px bg-white/90" style={{ left: pos }} />
-      <div className="pointer-events-none absolute bottom-[64px] left-2 text-[11px] text-white/70">0:00</div>
-      <div className="pointer-events-none absolute bottom-[64px] right-2 text-[11px] text-white/70">{mmss(r.duration)}</div>
-    </div>
+    <figure className="m-0">
+      <figcaption className="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <span className="font-medium">Spectrogram</span>
+        <span className="flex items-center gap-2 text-xs text-mute">
+          <span>Less energy</span>
+          <span aria-hidden="true" className="h-2 w-16 rounded-full bg-[linear-gradient(90deg,#132e63,#007a99,#37d6d1,#fff4ab)]" />
+          <span>More energy</span>
+        </span>
+      </figcaption>
+      <div className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-2 sm:gap-x-3">
+        <div className="flex h-[270px] flex-col justify-between py-1 text-xs text-mute sm:h-[320px] lg:h-[380px]" aria-label="Frequency">
+          <span>High</span>
+          <span>Low</span>
+        </div>
+        <div className="min-w-0">
+          <div className="relative cursor-pointer overflow-hidden rounded-xl ring-1 ring-inset ring-cyan/20" role="presentation"
+               onClick={(e) => { const b = e.currentTarget.getBoundingClientRect(); onSeek(((e.clientX - b.left) / b.width) * r.duration); }}>
+            <canvas ref={cv} aria-label="Frequency energy over time" className="block h-[270px] w-full bg-bg sm:h-[320px] lg:h-[380px]" />
+            <svg viewBox={`0 0 ${n} 60`} preserveAspectRatio="none" aria-hidden="true" className="block h-[60px] w-full bg-[#050c13]">
+              <path d={wave} fill="var(--color-deep)" />
+            </svg>
+            <div className="pointer-events-none absolute inset-y-0 w-0.5 bg-white/95 shadow-[0_0_4px_#000]" style={{ left: `clamp(0px, ${pos}%, calc(100% - 2px))` }} />
+          </div>
+          <div className="relative mt-2 h-4 text-xs tabular-nums text-mute" aria-label="Time">
+            {ticks.map((tick) => (
+              <span key={tick} className="absolute" style={{ left: `${tick * 100}%`, transform: `translateX(-${tick === 0 ? 0 : tick === 1 ? 100 : 50}%)` }}>
+                {formatTime(tick * r.duration)}
+              </span>
+            ))}
+          </div>
+        </div>
+      </div>
+    </figure>
   );
 }
 

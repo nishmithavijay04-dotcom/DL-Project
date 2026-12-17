@@ -10,6 +10,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from src.anomaly.autoencoder import ConvAutoencoder  # noqa: E402
 from src.classification.cnn_model import SoundCNN  # noqa: E402
 from src.integration.decision_engine import confirm_consecutive, decide  # noqa: E402
+from src.integration.transients import GUNFIRE, review_impulses, transient_peaks  # noqa: E402
 from src.noise_monitoring.pollution_analysis import loud_episodes  # noqa: E402
 from src.noise_monitoring.sound_metrics import fast_max_level, interval_levels, leq, summarize_levels  # noqa: E402
 from src.noise_monitoring.weighting import a_weighting_db, apply_a_weighting  # noqa: E402
@@ -33,6 +34,21 @@ def test_windows_cover_the_whole_file():
     assert w.shape[1] == SR * 4 and s[0] == 0 and e[-1] == len(y)
     w, s, e = segment_windows(y[:SR], SR, 4.0, 2.0)                  # shorter than one window
     assert len(w) == 1 and e[0] == SR
+
+
+def test_impulse_review_merges_labels_and_preserves_separately_detected_peaks():
+    y = np.zeros(4 * SR, dtype=np.float32)
+    y[SR] = 1.0
+    peaks = transient_peaks(y, SR) / SR
+    assert peaks.tolist() == [1.0]
+    gunfire = {"kind": "danger", "labels": [GUNFIRE], "start": 0.0, "end": 2.0, "text": "Gunfire"}
+    explosion = {"kind": "danger", "labels": ["Explosion"], "start": 0.0, "end": 3.0, "text": "Explosion"}
+    merged, = review_impulses([gunfire, explosion], peaks)
+    assert merged["labels"] == ["Explosion", GUNFIRE]
+    assert merged["peak_s"] == 1.0
+    assert merged["end"] == 3.0
+    assert "peak_s" not in review_impulses([gunfire], np.array([0.5, 1.0]))[0]
+    assert len(review_impulses([{**gunfire, "peak_s": 1.0}, {**gunfire, "peak_s": 1.5}], peaks)) == 2
 
 
 def test_classifier_accepts_any_length():

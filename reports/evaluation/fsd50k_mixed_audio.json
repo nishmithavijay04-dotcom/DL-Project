@@ -1,0 +1,337 @@
+{
+  "background_files": {
+    "traffic": "arunangshubanerjee-suburban-alley-traffic-ambience-359577.mp3",
+    "rain": "liecio-calming-rain-257596.mp3",
+    "crowd": "freesound_community-crowd-shouting-6325.mp3",
+    "jackhammer": "freesound_community-jackhammer-01-62270.mp3",
+    "horn": "freesound_community-klakson-telolet-indonesian-big-bus-custom-horn-31303.mp3",
+    "dog": "dragon-studio-dog-barking-406629.mp3"
+  },
+  "cases": [
+    {
+      "case": "traffic",
+      "effect_file": null,
+      "insertion_s": null,
+      "local_snr_db": null,
+      "reference_source_peak_s": null,
+      "gunfire_alert": false,
+      "containing_window_s": null,
+      "peak_error_s": null,
+      "danger_alerts": [],
+      "top_labels": [
+        "Motor vehicle (road)",
+        "Truck"
+      ]
+    },
+    {
+      "case": "rain",
+      "effect_file": null,
+      "insertion_s": null,
+      "local_snr_db": null,
+      "reference_source_peak_s": null,
+      "gunfire_alert": false,
+      "containing_window_s": null,
+      "peak_error_s": null,
+      "danger_alerts": [],
+      "top_labels": [
+        "Water",
+        "Rain"
+      ]
+    },
+    {
+      "case": "crowd",
+      "effect_file": null,
+      "insertion_s": null,
+      "local_snr_db": null,
+      "reference_source_peak_s": null,
+      "gunfire_alert": false,
+      "containing_window_s": null,
+      "peak_error_s": null,
+      "danger_alerts": [],
+      "top_labels": [
+        "Human group actions",
+        "Crowd",
+        "Cheering",
+        "Applause"
+      ]
+    },
+    {
+      "case": "jackhammer",
+      "effect_file": null,
+      "insertion_s": null,
+      "local_snr_db": null,
+      "reference_source_peak_s": null,
+      "gunfire_alert": false,
+      "containing_window_s": null,
+      "peak_error_s": null,
+      "danger_alerts": [],
+      "top_labels": []
+    },
+    {
+      "case": "horn",
+      "effect_file": null,
+      "insertion_s": null,
+      "local_snr_db": null,
+      "reference_source_peak_s": null,
+      "gunfire_alert": false,
+      "containing_window_s": null,
+      "peak_error_s": null,
+      "danger_alerts": [],
+      "top_labels": [
+        "Motor vehicle (road)",
+        "Alarm",
+        "Vehicle horn, car horn, honking",
+        "Car",
+        "Musical instrument"
+      ]
+    },
+    {
+      "case": "dog",
+      "effect_file": null,
+      "insertion_s": null,
+      "local_snr_db": null,
+      "reference_source_peak_s": null,
+      "gunfire_alert": false,
+      "containing_window_s": null,
+      "peak_error_s": null,
+      "danger_alerts": [],
+      "top_labels": [
+        "Dog",
+        "Bark"
+      ]
+    },
+    {
+      "case": "effect 1 alone",
+      "effect_file": "dragon-studio-gunshot-511311.mp3",
+      "insertion_s": 0,
+      "local_snr_db": null,
+      "reference_source_peak_s": 0.058,
+      "gunfire_alert": true,
+      "containing_window_s": 2.232,
+      "peak_error_s": 0.061,
+      "danger_alerts": [
+        {
+          "kind": "danger",
+          "start": 0.0,
+          "end": 2.2320181405895694,
+          "text": "Possible Explosion / Gunshot, gunfire",
+          "labels": [
+            "Explosion",
+            "Gunshot, gunfire"
+          ],
+          "peak_s": 0.119
+        }
+      ],
+      "top_labels": [
+        "Explosion",
+        "Gunshot, gunfire"
+      ]
+    },
+    {
+      "case": "effect 2 alone",
+      "effect_file": "freesound_community-single-gunshot-54-40780.mp3",
+      "insertion_s": 0,
+      "local_snr_db": null,
+      "reference_source_peak_s": 0.133,
+      "gunfire_alert": true,
+      "containing_window_s": 3.12,
+      "peak_error_s": 0.054,
+      "danger_alerts": [
+        {
+          "kind": "danger",
+          "start": 0.0,
+          "end": 3.12,
+          "text": "Possible Explosion / Gunshot, gunfire",
+          "labels": [
+            "Explosion",
+            "Gunshot, gunfire"
+          ],
+          "peak_s": 0.079
+        }
+      ],
+      "top_labels": [
+        "Explosion",
+        "Gunshot, gunfire"
+      ]
+    },
+    {
+      "case": "synthetic sharp impact over traffic",
+      "effect_file": "synthetic impact",
+      "insertion_s": 3,
+      "local_snr_db": 15,
+      "reference_source_peak_s": null,
+      "gunfire_alert": false,
+      "containing_window_s": null,
+      "peak_error_s": null,
+      "danger_alerts": [],
+      "top_labels": [
+        "Motor vehicle (road)"
+      ]
+    },
+    {
+      "case": "traffic + effect 1 at +20 dB",
+      "effect_file": "dragon-studio-gunshot-511311.mp3",
+      "insertion_s": 2.7,
+      "local_snr_db": 20,
+      "reference_source_peak_s": 2.758,
+      "gunfire_alert": true,
+      "containing_window_s": 1.2,
+      "peak_error_s": 0.056,
+      "danger_alerts": [
+        {
+          "kind": "danger",
+          "labels": [
+            "Gunshot, gunfire"
+          ],
+          "text": "Possible Gunshot, gunfire",
+          "start": 2.654,
+          "end": 3.854,
+          "peak_s": 2.814
+        }
+      ],
+      "top_labels": [
+        "Motor vehicle (road)"
+      ]
+    },
+    {
+      "case": "traffic + effect 2 at +8 dB",
+      "effect_file": "freesound_community-single-gunshot-54-40780.mp3",
+      "insertion_s": 5.4,
+      "local_snr_db": 8,
+      "reference_source_peak_s": 5.533,
+      "gunfire_alert": true,
+      "containing_window_s": 1.2,
+      "peak_error_s": 0.054,
+      "danger_alerts": [
+        {
+          "kind": "danger",
+          "labels": [
+            "Gunshot, gunfire"
+          ],
+          "text": "Possible Gunshot, gunfire",
+          "start": 5.319,
+          "end": 6.519,
+          "peak_s": 5.479
+        }
+      ],
+      "top_labels": [
+        "Motor vehicle (road)",
+        "Truck"
+      ]
+    },
+    {
+      "case": "rain + effect 1 at +8 dB",
+      "effect_file": "dragon-studio-gunshot-511311.mp3",
+      "insertion_s": 5.7,
+      "local_snr_db": 8,
+      "reference_source_peak_s": 5.758,
+      "gunfire_alert": false,
+      "containing_window_s": null,
+      "peak_error_s": null,
+      "danger_alerts": [],
+      "top_labels": [
+        "Water",
+        "Rain"
+      ]
+    },
+    {
+      "case": "rain + effect 2 at +20 dB",
+      "effect_file": "freesound_community-single-gunshot-54-40780.mp3",
+      "insertion_s": 2.6,
+      "local_snr_db": 20,
+      "reference_source_peak_s": 2.733,
+      "gunfire_alert": true,
+      "containing_window_s": 1.2,
+      "peak_error_s": 0.054,
+      "danger_alerts": [
+        {
+          "kind": "danger",
+          "labels": [
+            "Gunshot, gunfire"
+          ],
+          "text": "Possible Gunshot, gunfire",
+          "start": 2.519,
+          "end": 3.719,
+          "peak_s": 2.679
+        }
+      ],
+      "top_labels": [
+        "Water",
+        "Rain"
+      ]
+    },
+    {
+      "case": "crowd + effect 1 at +0 dB",
+      "effect_file": "dragon-studio-gunshot-511311.mp3",
+      "insertion_s": 4.2,
+      "local_snr_db": 0,
+      "reference_source_peak_s": 4.258,
+      "gunfire_alert": false,
+      "containing_window_s": null,
+      "peak_error_s": null,
+      "danger_alerts": [],
+      "top_labels": [
+        "Human group actions",
+        "Crowd",
+        "Cheering",
+        "Applause"
+      ]
+    },
+    {
+      "case": "jackhammer + effect 2 at +0 dB",
+      "effect_file": "freesound_community-single-gunshot-54-40780.mp3",
+      "insertion_s": 3.5,
+      "local_snr_db": 0,
+      "reference_source_peak_s": 3.633,
+      "gunfire_alert": false,
+      "containing_window_s": null,
+      "peak_error_s": null,
+      "danger_alerts": [],
+      "top_labels": []
+    }
+  ],
+  "field_checks": [
+    {
+      "filename": "135526-6-8-0.wav",
+      "dataset": "UrbanSound8K",
+      "annotation": "gun shot",
+      "expected_gunfire": true,
+      "regular_gunfire_alert": true,
+      "updated_gunfire_alert": true,
+      "duration_s": 1.86,
+      "danger_alerts": [
+        {
+          "kind": "danger",
+          "start": 0.0,
+          "end": 1.86,
+          "text": "Possible Explosion / Gunshot, gunfire",
+          "labels": [
+            "Explosion",
+            "Gunshot, gunfire"
+          ],
+          "peak_s": 0.16
+        }
+      ],
+      "top_labels": [
+        "Explosion",
+        "Gunshot, gunfire"
+      ]
+    },
+    {
+      "filename": "2-120218-A-30.wav",
+      "dataset": "ESC-50",
+      "annotation": "door_wood_knock",
+      "expected_gunfire": false,
+      "regular_gunfire_alert": false,
+      "updated_gunfire_alert": false,
+      "duration_s": 5.0,
+      "danger_alerts": [],
+      "top_labels": [
+        "Door",
+        "Knock",
+        "Domestic sounds and home sounds",
+        "Wood"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,571 @@
+{
+  "note": "Hand-built stress cases from downloaded effects, with source labels as clip-level proxies.",
+  "window_seconds": 4.0,
+  "hop_seconds": 2.0,
+  "cases": {
+    "traffic + horn": {
+      "expected_clip_labels": [
+        "engine",
+        "alert-signal"
+      ],
+      "windows": [
+        {
+          "mode": "dashboard",
+          "start": 0.0,
+          "end": 4.0,
+          "scores": {
+            "engine": 0.0557,
+            "machinery-impact": 0.019,
+            "non-machinery-impact": 0.0,
+            "powered-saw": 0.0001,
+            "alert-signal": 0.9972,
+            "music": 0.0054,
+            "human-voice": 0.0446,
+            "dog": 0.0001
+          },
+          "detections": {
+            "original": [
+              "alert-signal"
+            ],
+            "higher_recall": [
+              "alert-signal"
+            ]
+          },
+          "dashboard_audioset_tags": {
+            "Car": 0.5727,
+            "Vehicle horn, car horn, honking": 0.5517,
+            "Bus": 0.4948
+          }
+        },
+        {
+          "mode": "dashboard",
+          "start": 2.0,
+          "end": 6.0,
+          "scores": {
+            "engine": 0.0565,
+            "machinery-impact": 0.0844,
+            "non-machinery-impact": 0.0,
+            "powered-saw": 0.0001,
+            "alert-signal": 0.9921,
+            "music": 0.0028,
+            "human-voice": 0.043,
+            "dog": 0.0
+          },
+          "detections": {
+            "original": [
+              "alert-signal"
+            ],
+            "higher_recall": [
+              "alert-signal"
+            ]
+          },
+          "dashboard_audioset_tags": {
+            "Vehicle horn, car horn, honking": 0.5875,
+            "Bus": 0.5684,
+            "Car": 0.3292
+          }
+        },
+        {
+          "mode": "dashboard",
+          "start": 4.0,
+          "end": 8.0,
+          "scores": {
+            "engine": 0.1105,
+            "machinery-impact": 0.2681,
+            "non-machinery-impact": 0.0002,
+            "powered-saw": 0.0001,
+            "alert-signal": 0.9917,
+            "music": 0.0035,
+            "human-voice": 0.0253,
+            "dog": 0.0005
+          },
+          "detections": {
+            "original": [
+              "alert-signal"
+            ],
+            "higher_recall": [
+              "alert-signal"
+            ]
+          },
+          "dashboard_audioset_tags": {
+            "Vehicle horn, car horn, honking": 0.6424,
+            "Bus": 0.4794,
+            "Car": 0.3073
+          }
+        },
+        {
+          "mode": "dashboard",
+          "start": 6.0,
+          "end": 10.0,
+          "scores": {
+            "engine": 0.0612,
+            "machinery-impact": 0.1204,
+            "non-machinery-impact": 0.0,
+            "powered-saw": 0.0,
+            "alert-signal": 0.9958,
+            "music": 0.0003,
+            "human-voice": 0.0439,
+            "dog": 0.0
+          },
+          "detections": {
+            "original": [
+              "alert-signal"
+            ],
+            "higher_recall": [
+              "alert-signal"
+            ]
+          },
+          "dashboard_audioset_tags": {
+            "Bus": 0.7186,
+            "Vehicle horn, car horn, honking": 0.6024,
+            "Car": 0.414
+          }
+        },
+        {
+          "mode": "training_length",
+          "start": 0.0,
+          "end": 10.0,
+          "scores": {
+            "engine": 0.0748,
+            "machinery-impact": 0.1005,
+            "non-machinery-impact": 0.0,
+            "powered-saw": 0.0,
+            "alert-signal": 0.9971,
+            "music": 0.001,
+            "human-voice": 0.0407,
+            "dog": 0.0001
+          },
+          "detections": {
+            "original": [
+              "alert-signal"
+            ],
+            "higher_recall": [
+              "alert-signal"
+            ]
+          }
+        }
+      ]
+    },
+    "traffic + dog": {
+      "expected_clip_labels": [
+        "engine",
+        "dog"
+      ],
+      "windows": [
+        {
+          "mode": "dashboard",
+          "start": 0.0,
+          "end": 4.0,
+          "scores": {
+            "engine": 0.364,
+            "machinery-impact": 0.0188,
+            "non-machinery-impact": 0.0077,
+            "powered-saw": 0.1685,
+            "alert-signal": 0.021,
+            "music": 0.0051,
+            "human-voice": 0.3493,
+            "dog": 0.9979
+          },
+          "detections": {
+            "original": [
+              "dog"
+            ],
+            "higher_recall": [
+              "dog"
+            ]
+          },
+          "dashboard_audioset_tags": {
+            "Speech": 0.6951,
+            "Bow-wow": 0.5707,
+            "Dog": 0.5133
+          }
+        },
+        {
+          "mode": "dashboard",
+          "start": 2.0,
+          "end": 6.0,
+          "scores": {
+            "engine": 0.2955,
+            "machinery-impact": 0.0566,
+            "non-machinery-impact": 0.0174,
+            "powered-saw": 0.1003,
+            "alert-signal": 0.1194,
+            "music": 0.0357,
+            "human-voice": 0.0593,
+            "dog": 0.9982
+          },
+          "detections": {
+            "original": [
+              "dog"
+            ],
+            "higher_recall": [
+              "dog"
+            ]
+          },
+          "dashboard_audioset_tags": {
+            "Bow-wow": 0.5142,
+            "Dog": 0.4679
+          }
+        },
+        {
+          "mode": "dashboard",
+          "start": 4.0,
+          "end": 8.0,
+          "scores": {
+            "engine": 0.287,
+            "machinery-impact": 0.0507,
+            "non-machinery-impact": 0.0216,
+            "powered-saw": 0.1225,
+            "alert-signal": 0.2665,
+            "music": 0.0671,
+            "human-voice": 0.355,
+            "dog": 0.9962
+          },
+          "detections": {
+            "original": [
+              "dog"
+            ],
+            "higher_recall": [
+              "dog"
+            ]
+          },
+          "dashboard_audioset_tags": {
+            "Speech": 0.6454,
+            "Bow-wow": 0.4745,
+            "Dog": 0.464
+          }
+        },
+        {
+          "mode": "dashboard",
+          "start": 6.0,
+          "end": 10.0,
+          "scores": {
+            "engine": 0.0739,
+            "machinery-impact": 0.003,
+            "non-machinery-impact": 0.0029,
+            "powered-saw": 0.0085,
+            "alert-signal": 0.027,
+            "music": 0.006,
+            "human-voice": 0.3179,
+            "dog": 0.9993
+          },
+          "detections": {
+            "original": [
+              "dog"
+            ],
+            "higher_recall": [
+              "dog"
+            ]
+          },
+          "dashboard_audioset_tags": {
+            "Bow-wow": 0.7423,
+            "Speech": 0.7321,
+            "Dog": 0.5944
+          }
+        },
+        {
+          "mode": "training_length",
+          "start": 0.0,
+          "end": 10.0,
+          "scores": {
+            "engine": 0.2561,
+            "machinery-impact": 0.0132,
+            "non-machinery-impact": 0.0034,
+            "powered-saw": 0.1018,
+            "alert-signal": 0.0483,
+            "music": 0.0055,
+            "human-voice": 0.2233,
+            "dog": 0.999
+          },
+          "detections": {
+            "original": [
+              "dog"
+            ],
+            "higher_recall": [
+              "dog"
+            ]
+          }
+        }
+      ]
+    },
+    "jackhammer + voice": {
+      "expected_clip_labels": [
+        "machinery-impact",
+        "human-voice"
+      ],
+      "windows": [
+        {
+          "mode": "dashboard",
+          "start": 0.0,
+          "end": 4.0,
+          "scores": {
+            "engine": 0.0023,
+            "machinery-impact": 0.9999,
+            "non-machinery-impact": 0.0,
+            "powered-saw": 0.0,
+            "alert-signal": 0.0002,
+            "music": 0.0,
+            "human-voice": 0.0015,
+            "dog": 0.0
+          },
+          "detections": {
+            "original": [
+              "machinery-impact"
+            ],
+            "higher_recall": [
+              "machinery-impact"
+            ]
+          },
+          "dashboard_audioset_tags": {
+            "Jackhammer": 0.9794,
+            "Speech": 0.7664
+          }
+        },
+        {
+          "mode": "dashboard",
+          "start": 2.0,
+          "end": 6.0,
+          "scores": {
+            "engine": 0.0038,
+            "machinery-impact": 1.0,
+            "non-machinery-impact": 0.0,
+            "powered-saw": 0.0,
+            "alert-signal": 0.0002,
+            "music": 0.0,
+            "human-voice": 0.0,
+            "dog": 0.0
+          },
+          "detections": {
+            "original": [
+              "machinery-impact"
+            ],
+            "higher_recall": [
+              "machinery-impact"
+            ]
+          },
+          "dashboard_audioset_tags": {
+            "Jackhammer": 0.9611
+          }
+        },
+        {
+          "mode": "dashboard",
+          "start": 4.0,
+          "end": 8.0,
+          "scores": {
+            "engine": 0.0086,
+            "machinery-impact": 1.0,
+            "non-machinery-impact": 0.0,
+            "powered-saw": 0.0,
+            "alert-signal": 0.0002,
+            "music": 0.0,
+            "human-voice": 0.0,
+            "dog": 0.0
+          },
+          "detections": {
+            "original": [
+              "machinery-impact"
+            ],
+            "higher_recall": [
+              "machinery-impact"
+            ]
+          },
+          "dashboard_audioset_tags": {
+            "Jackhammer": 0.9537
+          }
+        },
+        {
+          "mode": "dashboard",
+          "start": 6.0,
+          "end": 10.0,
+          "scores": {
+            "engine": 0.0122,
+            "machinery-impact": 1.0,
+            "non-machinery-impact": 0.0,
+            "powered-saw": 0.0,
+            "alert-signal": 0.0004,
+            "music": 0.0,
+            "human-voice": 0.0001,
+            "dog": 0.0
+          },
+          "detections": {
+            "original": [
+              "machinery-impact"
+            ],
+            "higher_recall": [
+              "machinery-impact"
+            ]
+          },
+          "dashboard_audioset_tags": {
+            "Jackhammer": 0.953
+          }
+        },
+        {
+          "mode": "training_length",
+          "start": 0.0,
+          "end": 10.0,
+          "scores": {
+            "engine": 0.0033,
+            "machinery-impact": 0.9999,
+            "non-machinery-impact": 0.0,
+            "powered-saw": 0.0,
+            "alert-signal": 0.0002,
+            "music": 0.0,
+            "human-voice": 0.0016,
+            "dog": 0.0
+          },
+          "detections": {
+            "original": [
+              "machinery-impact"
+            ],
+            "higher_recall": [
+              "machinery-impact"
+            ]
+          }
+        }
+      ]
+    },
+    "rain + dog": {
+      "expected_clip_labels": [
+        "dog"
+      ],
+      "windows": [
+        {
+          "mode": "dashboard",
+          "start": 0.0,
+          "end": 4.0,
+          "scores": {
+            "engine": 0.0092,
+            "machinery-impact": 0.0002,
+            "non-machinery-impact": 0.0019,
+            "powered-saw": 0.0,
+            "alert-signal": 0.0025,
+            "music": 0.0,
+            "human-voice": 0.025,
+            "dog": 0.9993
+          },
+          "detections": {
+            "original": [
+              "dog"
+            ],
+            "higher_recall": [
+              "dog"
+            ]
+          },
+          "dashboard_audioset_tags": {
+            "Bow-wow": 0.5841,
+            "Dog": 0.4878,
+            "Rain": 0.3005
+          }
+        },
+        {
+          "mode": "dashboard",
+          "start": 2.0,
+          "end": 6.0,
+          "scores": {
+            "engine": 0.013,
+            "machinery-impact": 0.0002,
+            "non-machinery-impact": 0.0008,
+            "powered-saw": 0.0,
+            "alert-signal": 0.0041,
+            "music": 0.0,
+            "human-voice": 0.054,
+            "dog": 0.9978
+          },
+          "detections": {
+            "original": [
+              "dog"
+            ],
+            "higher_recall": [
+              "dog"
+            ]
+          },
+          "dashboard_audioset_tags": {
+            "Rain": 0.687,
+            "Rain on surface": 0.6748,
+            "Raindrop": 0.415
+          }
+        },
+        {
+          "mode": "dashboard",
+          "start": 4.0,
+          "end": 8.0,
+          "scores": {
+            "engine": 0.0195,
+            "machinery-impact": 0.0003,
+            "non-machinery-impact": 0.001,
+            "powered-saw": 0.0,
+            "alert-signal": 0.0038,
+            "music": 0.0,
+            "human-voice": 0.3189,
+            "dog": 0.9924
+          },
+          "detections": {
+            "original": [
+              "dog"
+            ],
+            "higher_recall": [
+              "dog"
+            ]
+          },
+          "dashboard_audioset_tags": {
+            "Rain": 0.6565,
+            "Rain on surface": 0.6564,
+            "Raindrop": 0.3896
+          }
+        },
+        {
+          "mode": "dashboard",
+          "start": 6.0,
+          "end": 10.0,
+          "scores": {
+            "engine": 0.0194,
+            "machinery-impact": 0.0006,
+            "non-machinery-impact": 0.0017,
+            "powered-saw": 0.0,
+            "alert-signal": 0.0118,
+            "music": 0.0001,
+            "human-voice": 0.175,
+            "dog": 0.9989
+          },
+          "detections": {
+            "original": [
+              "dog"
+            ],
+            "higher_recall": [
+              "dog"
+            ]
+          },
+          "dashboard_audioset_tags": {
+            "Rain": 0.5767,
+            "Rain on surface": 0.5525,
+            "Raindrop": 0.2941
+          }
+        },
+        {
+          "mode": "training_length",
+          "start": 0.0,
+          "end": 10.0,
+          "scores": {
+            "engine": 0.0057,
+            "machinery-impact": 0.0,
+            "non-machinery-impact": 0.0004,
+            "powered-saw": 0.0,
+            "alert-signal": 0.0037,
+            "music": 0.0,
+            "human-voice": 0.2331,
+            "dog": 0.9996
+          },
+          "detections": {
+            "original": [
+              "dog"
+            ],
+            "higher_recall": [
+              "dog"
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "dashboard_audioset_threshold": 0.25
+}

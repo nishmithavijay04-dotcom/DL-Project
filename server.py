@@ -8,6 +8,7 @@ import json
 import sys
 import tempfile
 from pathlib import Path
+from typing import Literal
 
 import numpy as np
 import pandas as pd
@@ -20,7 +21,8 @@ sys.path.insert(0, str(ROOT))
 
 from src.common import _json_default, load_config  # noqa: E402
 from src.integration.inference import AcousticGuardPipeline  # noqa: E402
-from src.integration.panns_events import PannsTagger, summarize  # noqa: E402
+from src.integration.panns_events import PannsTagger, TrainedPannsTagger, summarize  # noqa: E402
+from src.integration.transients import IMPULSIVE_HAZARDS, review_impulses, transient_peaks  # noqa: E402
 from src.preprocessing.audio_loader import load_audio, segment_windows  # noqa: E402
 
 cfg = load_config()
@@ -28,6 +30,11 @@ cfg["models"]["classifier"] = "models/classifier/_replaced_by_panns.pt"   # old 
 pipe = AcousticGuardPipeline(cfg)                                          # noise + anomaly modules
 pipe.load_warnings = [w for w in pipe.load_warnings if "Classifier" not in w]
 tagger = PannsTagger(device=str(pipe.device))
+trained_taggers = {}
+for dataset in ("sonyc", "fsd50k"):
+    checkpoint = ROOT / f"models/classifier/{dataset}/panns_{dataset}_head.pt"
+    if checkpoint.is_file():
+        trained_taggers[dataset] = TrainedPannsTagger(tagger, checkpoint)
 
 app = FastAPI(title="AcousticGuard API")
 app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
@@ -45,12 +52,17 @@ def _envelope(y: np.ndarray, n: int = 800) -> list[float]:
 
 @app.get("/api/health")
 def health():
-    return {"ok": True, "modules": {**pipe.modules, "classifier": True}}
+    return {"ok": True, "modules": {**pipe.modules, "classifier": True,
+                                    "sonyc": "sonyc" in trained_taggers, "fsd50k": "fsd50k" in trained_taggers}}
 
 
 @app.post("/api/analyze")
 def analyze(file: UploadFile = File(...), threshold: float = Form(0.25),
-            margin_db: float = Form(10.0), consecutive: int = Form(1)):
+            margin_db: float = Form(10.0), consecutive: int = Form(1),
+            classifier: Literal["panns", "sonyc", "fsd50k"] = Form("panns")):
+    selected_tagger = trained_taggers.get(classifier)
+    if classifier != "panns" and selected_tagger is None:
+        raise HTTPException(503, f"The trained {classifier.upper()} checkpoint is unavailable on this server.")
     suffix = Path(file.filename or "audio.wav").suffix or ".wav"
     with tempfile.NamedTemporaryFile(suffix=suffix, delete=False) as tmp:
         tmp.write(file.file.read()); path = tmp.name
@@ -64,7 +76,18 @@ def analyze(file: UploadFile = File(...), threshold: float = Form(0.25),
 
     sr, a = pipe.sr, pipe.cfg["audio"]
     win, starts, ends = segment_windows(y, sr, a["window_seconds"], a["hop_seconds"])   # same windows as analyze()
-    sounds, alerts = summarize(tagger.tag_windows(win, sr, threshold), starts / sr, ends / sr)
+    if selected_tagger is not None:
+        tags = selected_tagger.tag_windows(win, sr)
+    else:
+        tags = tagger.tag_windows(win, sr, threshold)
+    sounds, alerts = summarize(tags, starts / sr, ends / sr)
+    if classifier == "fsd50k":
+        # A 6 dB rise can trigger a second model check. The original gunfire
+        # probability threshold still decides whether there is an alert.
+        candidates = transient_peaks(y, sr, background_ratio=2.0)
+        alerts.extend(trained_taggers["fsd50k"].review_gunfire(y, sr, candidates, alerts))
+    if any(IMPULSIVE_HAZARDS.intersection(a["labels"]) for a in alerts):
+        alerts = review_impulses(alerts, transient_peaks(y, sr) / sr)
 
     df: pd.DataFrame = res["windows"]
     anomaly = None
@@ -84,7 +107,7 @@ def analyze(file: UploadFile = File(...), threshold: float = Form(0.25),
     spec = (spec - spec.min()) / (np.ptp(spec) or 1.0)
     nz = res["noise"]
     payload = {
-        "file": file.filename, "duration": len(y) / sr, "sounds": sounds, "alerts": alerts,
+        "file": file.filename, "duration": len(y) / sr, "classifier": classifier, "sounds": sounds, "alerts": alerts,
         "noise": {**{k: nz["summary"][k] for k in ("unit", "LAeq", "LAFmax", "L10", "L50", "L90")},
                   "character": nz["report"]["character"], "spread": nz["report"]["dynamic_spread_L10_minus_L90"],
                   "episodes": nz["report"]["n_loud_episodes"], "times": nz["interval_times_s"],

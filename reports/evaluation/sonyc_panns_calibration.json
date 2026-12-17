@@ -1,0 +1,322 @@
+{
+  "validation": {
+    "baseline": {
+      "micro_f1": 0.7470097043556759,
+      "macro_f1": 0.6270397008863302,
+      "mAP": 0.612032834797803,
+      "per_class": {
+        "engine": {
+          "precision": 0.6457564575645757,
+          "recall": 0.6955484896661367,
+          "f1": 0.6697282816685802,
+          "AP": 0.7065476799446636,
+          "support": 1258,
+          "threshold": 0.5499999999999999,
+          "false_positives": 480
+        },
+        "machinery-impact": {
+          "precision": 0.6641221374045801,
+          "recall": 0.5878378378378378,
+          "f1": 0.6236559139784946,
+          "AP": 0.5942163925866893,
+          "support": 148,
+          "threshold": 0.9,
+          "false_positives": 44
+        },
+        "non-machinery-impact": {
+          "precision": 0.25609756097560976,
+          "recall": 0.30656934306569344,
+          "f1": 0.27906976744186046,
+          "AP": 0.17229746572631816,
+          "support": 137,
+          "threshold": 0.65,
+          "false_positives": 122
+        },
+        "powered-saw": {
+          "precision": 0.5714285714285714,
+          "recall": 0.6944444444444444,
+          "f1": 0.6269592476489029,
+          "AP": 0.6025851829723743,
+          "support": 144,
+          "threshold": 0.85,
+          "false_positives": 75
+        },
+        "alert-signal": {
+          "precision": 0.8290468986384266,
+          "recall": 0.7506849315068493,
+          "f1": 0.787922358015816,
+          "AP": 0.8374390453853447,
+          "support": 730,
+          "threshold": 0.7,
+          "false_positives": 113
+        },
+        "music": {
+          "precision": 0.7086092715231788,
+          "recall": 0.7205387205387206,
+          "f1": 0.7145242070116862,
+          "AP": 0.7215720450659705,
+          "support": 297,
+          "threshold": 0.9,
+          "false_positives": 88
+        },
+        "human-voice": {
+          "precision": 0.8251868890166763,
+          "recall": 0.9076533839342188,
+          "f1": 0.8644578313253012,
+          "AP": 0.9148828195083554,
+          "support": 1581,
+          "threshold": 0.7,
+          "false_positives": 304
+        },
+        "dog": {
+          "precision": 0.45,
+          "recall": 0.45,
+          "f1": 0.45,
+          "AP": 0.34672204719270805,
+          "support": 20,
+          "threshold": 0.95,
+          "false_positives": 11
+        }
+      }
+    },
+    "higher_recall": {
+      "micro_f1": 0.7356394795303078,
+      "macro_f1": 0.6162244116272827,
+      "mAP": 0.612032834797803,
+      "per_class": {
+        "engine": {
+          "precision": 0.5960684844641725,
+          "recall": 0.7472178060413355,
+          "f1": 0.6631393298059964,
+          "AP": 0.7065476799446636,
+          "support": 1258,
+          "threshold": 0.47838297486305237,
+          "false_positives": 637
+        },
+        "machinery-impact": {
+          "precision": 0.6164383561643836,
+          "recall": 0.6081081081081081,
+          "f1": 0.6122448979591837,
+          "AP": 0.5942163925866893,
+          "support": 148,
+          "threshold": 0.8778240084648132,
+          "false_positives": 56
+        },
+        "non-machinery-impact": {
+          "precision": 0.20952380952380953,
+          "recall": 0.32116788321167883,
+          "f1": 0.25360230547550433,
+          "AP": 0.17229746572631816,
+          "support": 137,
+          "threshold": 0.6021018624305725,
+          "false_positives": 166
+        },
+        "powered-saw": {
+          "precision": 0.5357142857142857,
+          "recall": 0.7291666666666666,
+          "f1": 0.6176470588235294,
+          "AP": 0.6025851829723743,
+          "support": 144,
+          "threshold": 0.8281844258308411,
+          "false_positives": 91
+        },
+        "alert-signal": {
+          "precision": 0.7842323651452282,
+          "recall": 0.7767123287671233,
+          "f1": 0.7804542326221611,
+          "AP": 0.8374390453853447,
+          "support": 730,
+          "threshold": 0.6288066506385803,
+          "false_positives": 156
+        },
+        "music": {
+          "precision": 0.6646706586826348,
+          "recall": 0.7474747474747475,
+          "f1": 0.7036450079239303,
+          "AP": 0.7215720450659705,
+          "support": 297,
+          "threshold": 0.8724265098571777,
+          "false_positives": 112
+        },
+        "human-voice": {
+          "precision": 0.777893098079917,
+          "recall": 0.948134092346616,
+          "f1": 0.854618015963512,
+          "AP": 0.9148828195083554,
+          "support": 1581,
+          "threshold": 0.5642880201339722,
+          "false_positives": 428
+        },
+        "dog": {
+          "precision": 0.4,
+          "recall": 0.5,
+          "f1": 0.4444444444444444,
+          "AP": 0.34672204719270805,
+          "support": 20,
+          "threshold": 0.9237198829650879,
+          "false_positives": 15
+        }
+      }
+    }
+  },
+  "test": {
+    "baseline": {
+      "micro_f1": 0.5279615153337343,
+      "macro_f1": 0.3942125553413255,
+      "mAP": 0.610752550691686,
+      "per_class": {
+        "engine": {
+          "precision": 0.9345238095238095,
+          "recall": 0.4131578947368421,
+          "f1": 0.572992700729927,
+          "AP": 0.8526483394603401,
+          "support": 380,
+          "threshold": 0.5499999999999999,
+          "false_positives": 11
+        },
+        "machinery-impact": {
+          "precision": 1.0,
+          "recall": 0.07692307692307693,
+          "f1": 0.14285714285714285,
+          "AP": 0.3865493021179747,
+          "support": 26,
+          "threshold": 0.9,
+          "false_positives": 0
+        },
+        "non-machinery-impact": {
+          "precision": 0.9615384615384616,
+          "recall": 0.09689922480620156,
+          "f1": 0.176056338028169,
+          "AP": 0.719538728086494,
+          "support": 258,
+          "threshold": 0.65,
+          "false_positives": 1
+        },
+        "powered-saw": {
+          "precision": 0.5,
+          "recall": 0.1111111111111111,
+          "f1": 0.18181818181818182,
+          "AP": 0.1290686301704454,
+          "support": 9,
+          "threshold": 0.85,
+          "false_positives": 1
+        },
+        "alert-signal": {
+          "precision": 0.9074074074074074,
+          "recall": 0.3769230769230769,
+          "f1": 0.532608695652174,
+          "AP": 0.6927493287907222,
+          "support": 130,
+          "threshold": 0.7,
+          "false_positives": 5
+        },
+        "music": {
+          "precision": 0.8333333333333334,
+          "recall": 0.3389830508474576,
+          "f1": 0.4819277108433735,
+          "AP": 0.636507239730781,
+          "support": 59,
+          "threshold": 0.9,
+          "false_positives": 4
+        },
+        "human-voice": {
+          "precision": 0.9835164835164835,
+          "recall": 0.5830618892508144,
+          "f1": 0.7321063394683026,
+          "AP": 0.9571249852283777,
+          "support": 307,
+          "threshold": 0.7,
+          "false_positives": 3
+        },
+        "dog": {
+          "precision": 0.8571428571428571,
+          "recall": 0.20689655172413793,
+          "f1": 0.3333333333333333,
+          "AP": 0.511833851948353,
+          "support": 29,
+          "threshold": 0.95,
+          "false_positives": 1
+        }
+      }
+    },
+    "higher_recall": {
+      "micro_f1": 0.591138530566461,
+      "macro_f1": 0.4239919339207424,
+      "mAP": 0.610752550691686,
+      "per_class": {
+        "engine": {
+          "precision": 0.8771929824561403,
+          "recall": 0.5263157894736842,
+          "f1": 0.6578947368421053,
+          "AP": 0.8526483394603401,
+          "support": 380,
+          "threshold": 0.47838297486305237,
+          "false_positives": 28
+        },
+        "machinery-impact": {
+          "precision": 1.0,
+          "recall": 0.07692307692307693,
+          "f1": 0.14285714285714285,
+          "AP": 0.3865493021179747,
+          "support": 26,
+          "threshold": 0.8778240084648132,
+          "false_positives": 0
+        },
+        "non-machinery-impact": {
+          "precision": 0.8918918918918919,
+          "recall": 0.12790697674418605,
+          "f1": 0.22372881355932203,
+          "AP": 0.719538728086494,
+          "support": 258,
+          "threshold": 0.6021018624305725,
+          "false_positives": 4
+        },
+        "powered-saw": {
+          "precision": 0.5,
+          "recall": 0.1111111111111111,
+          "f1": 0.18181818181818182,
+          "AP": 0.1290686301704454,
+          "support": 9,
+          "threshold": 0.8281844258308411,
+          "false_positives": 1
+        },
+        "alert-signal": {
+          "precision": 0.7857142857142857,
+          "recall": 0.4230769230769231,
+          "f1": 0.55,
+          "AP": 0.6927493287907222,
+          "support": 130,
+          "threshold": 0.6288066506385803,
+          "false_positives": 15
+        },
+        "music": {
+          "precision": 0.84,
+          "recall": 0.3559322033898305,
+          "f1": 0.5,
+          "AP": 0.636507239730781,
+          "support": 59,
+          "threshold": 0.8724265098571777,
+          "false_positives": 4
+        },
+        "human-voice": {
+          "precision": 0.9766355140186916,
+          "recall": 0.6807817589576547,
+          "f1": 0.8023032629558541,
+          "AP": 0.9571249852283777,
+          "support": 307,
+          "threshold": 0.5642880201339722,
+          "false_positives": 5
+        },
+        "dog": {
+          "precision": 0.8571428571428571,
+          "recall": 0.20689655172413793,
+          "f1": 0.3333333333333333,
+          "AP": 0.511833851948353,
+          "support": 29,
+          "threshold": 0.9237198829650879,
+          "false_positives": 1
+        }
+      }
+    }
+  }
+}

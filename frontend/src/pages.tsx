@@ -2,8 +2,8 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ArrowRight, CheckCircle2, FileAudio, Headphones, History as HistoryIcon, Play, TriangleAlert, Upload } from "lucide-react";
 import { Explain, Fact, Line, PageHead, Panel, RadarRing, Spectrum, CountUp } from "./ui";
 import {
-  confWord, dangerSounds, friendly, loudest, mmss, secs, steadiness, timeline, totalSeconds, verdict,
-  type Entry,
+  confWord, dangerAlerts, friendly, loudest, mmss, mmssTenth, reviewStart, secs, steadiness, timeline, totalSeconds, verdict,
+  CLASSIFIER_LABELS, type Classifier, type Entry,
 } from "./lib";
 
 type Go = (route: string) => void;
@@ -25,12 +25,12 @@ const ListenBtn = ({ t, listen }: { t: number; listen: Listen }) => (
 );
 
 /* ------------------------------------------------------------------ Home / upload */
-export interface Settings { thr: number; margin: number; consec: number }
-export function Home({ busy, err, name, onPick, st, setSt, count, go }: {
-  busy: boolean; err: string; name?: string; onPick: (f: File) => void; st: Settings; setSt: (s: Settings) => void; count: number; go: Go;
+export interface Settings { thr: number; margin: number; consec: number; classifier: Classifier }
+export function Home({ busy, err, name, onPick, st, setSt, count, go, fsdAvailable }: {
+  busy: boolean; err: string; name?: string; onPick: (f: File) => void; st: Settings; setSt: (s: Settings) => void; count: number; go: Go; fsdAvailable: boolean;
 }) {
   const [drag, setDrag] = useState(false);
-  const slider = (label: string, val: string, help: string, k: keyof Settings, min: number, max: number, step: number) => (
+  const slider = (label: string, val: string, help: string, k: "thr" | "margin" | "consec", min: number, max: number, step: number) => (
     <label className="block text-sm">
       <span className="flex justify-between"><span>{label}</span><b className="text-cyan">{val}</b></span>
       <input type="range" min={min} max={max} step={step} value={st[k]} onChange={(e) => setSt({ ...st, [k]: +e.target.value })} className="mt-2 w-full" />
@@ -69,7 +69,18 @@ export function Home({ busy, err, name, onPick, st, setSt, count, go }: {
         <Panel>
           <p className="mb-4 text-sm text-mute">Settings (optional)</p>
           <div className="grid gap-5">
-            {slider("Sound sensitivity", st.thr.toFixed(2), "Lower finds more sounds, including weaker guesses.", "thr", 0.1, 0.6, 0.05)}
+            <label className="grid gap-2 text-sm">
+              <span>Sound classifier</span>
+              <select value={st.classifier} disabled={busy}
+                      onChange={(e) => setSt({ ...st, classifier: e.target.value as Classifier })}
+                      className="w-full rounded-lg border border-cyan/25 bg-panel2 px-3 py-2 text-ink">
+                <option value="panns">{CLASSIFIER_LABELS.panns}</option>
+                <option value="sonyc">{CLASSIFIER_LABELS.sonyc}</option>
+                {fsdAvailable && <option value="fsd50k">{CLASSIFIER_LABELS.fsd50k}</option>}
+              </select>
+              {st.classifier === "sonyc" && <span className="text-xs text-mute">Eight urban sound categories with fixed class thresholds.</span>}
+            </label>
+            {st.classifier === "panns" && slider("Sound sensitivity", st.thr.toFixed(2), "Lower finds more sounds, including weaker guesses.", "thr", 0.1, 0.6, 0.05)}
             {slider("Loudness alert", `${st.margin} dB`, "How far above the background counts as suddenly loud.", "margin", 3, 25, 1)}
             {slider("Unusual-sound strictness", String(st.consec), "Higher means fewer false alarms.", "consec", 1, 4, 1)}
           </div>
@@ -89,6 +100,7 @@ export function Summary({ e, go }: { e: Entry; go: Go }) {
         <div className="absolute -right-16 -top-16 h-56 w-56 rounded-full blur-3xl" style={{ background: v.check ? "rgba(255,180,84,.14)" : "rgba(34,229,255,.14)" }} />
         <div className="relative">
           <p className="flex items-center gap-2 text-sm text-mute"><FileAudio className="h-4 w-4" />{r.file}, {mmss(r.duration)} long</p>
+          <p className="mt-1 text-xs text-mute">{CLASSIFIER_LABELS[r.classifier ?? "panns"]}</p>
           <p className={`mt-4 inline-flex items-center gap-2 rounded-full px-3 py-1 text-sm font-medium ${v.check ? "bg-amber/15 text-amber" : "bg-cyan/12 text-cyan"}`}>
             {v.check ? <TriangleAlert className="h-4 w-4" /> : <CheckCircle2 className="h-4 w-4" />}{v.title}
           </p>
@@ -169,7 +181,7 @@ export function Timeline({ e, seekReq, clearSeek }: { e: Entry; seekReq: number 
         <audio ref={audio} src={e.url} controls className="mt-3" />
       </Panel>
       <Explain title="How to read the colourful picture">
-        Left to right is time. Bottom to top goes from deep sounds (like engines) to high sounds (like birds or whistles). Brighter colour means louder. The wavy strip underneath shows how strong the sound is. Click anywhere on it to jump to that moment.
+        Read time from left to right. Lower frequencies, such as engine hum, appear near the bottom. Higher frequencies, such as whistles, appear near the top. Brighter areas show more energy at that frequency. Click the spectrogram or waveform to jump to that moment.
       </Explain>
       <Panel>
         <p className="mb-3 font-medium">What happened, in order</p>
@@ -178,9 +190,12 @@ export function Timeline({ e, seekReq, clearSeek }: { e: Entry; seekReq: number 
             {ev.map((x, i) => (
               <li key={i} className="flex items-center gap-3 rounded-xl bg-panel2 p-3">
                 <span className="h-9 w-1 flex-none rounded-full" style={{ background: TONE[x.tone] }} />
-                <span className="w-24 flex-none text-sm font-medium">{mmss(x.start)} to {mmss(x.end)}</span>
-                <span className="min-w-0 flex-1 text-sm"><b className="font-medium">{x.title}</b><br /><span className="text-mute">{x.text}</span></span>
-                <ListenBtn t={x.start} listen={(t) => seek(t)} />
+                <span className="w-24 flex-none text-sm font-medium">{mmssTenth(x.start)} to {mmssTenth(x.end)}</span>
+                <span className="min-w-0 flex-1 text-sm">
+                  <b className="font-medium">{x.title}</b><br /><span className="text-mute">{x.text}</span>
+                  {x.peak_s !== undefined && <span className="block text-mute">Estimated audio peak at {mmssTenth(x.peak_s)}</span>}
+                </span>
+                <ListenBtn t={reviewStart(x)} listen={(t) => seek(t)} />
               </li>
             ))}
           </ol>
@@ -221,7 +236,7 @@ export function Levels({ e, listen }: { e: Entry; listen: Listen }) {
 
 /* ------------------------------------------------------------------ Unusual */
 export function Unusual({ e, listen }: { e: Entry; listen: Listen }) {
-  const r = e.result, an = r.anomaly, bad = dangerSounds(r);
+  const r = e.result, an = r.anomaly, bad = dangerAlerts(r);
   const kinds = { danger: "Possible hazard sound", anomaly: "Unusual sound", loud: "Sudden loud moment" } as const;
   return (
     <div className="grid gap-4">
@@ -238,9 +253,12 @@ export function Unusual({ e, listen }: { e: Entry; listen: Listen }) {
             {r.alerts.map((a, i) => (
               <li key={i} className="flex items-center gap-3 rounded-xl bg-panel2 p-3">
                 <span className="h-9 w-1 flex-none rounded-full" style={{ background: TONE[a.kind] }} />
-                <span className="w-24 flex-none text-sm font-medium">{mmss(a.start)} to {mmss(a.end)}</span>
-                <span className="min-w-0 flex-1 text-sm"><b className="font-medium">{kinds[a.kind]}</b><br /><span className="text-mute">{a.text}</span></span>
-                <ListenBtn t={a.start} listen={listen} />
+                <span className="w-24 flex-none text-sm font-medium">{mmssTenth(a.start)} to {mmssTenth(a.end)}</span>
+                <span className="min-w-0 flex-1 text-sm">
+                  <b className="font-medium">{kinds[a.kind]}</b><br /><span className="text-mute">{a.text}</span>
+                  {a.peak_s !== undefined && <span className="block text-mute">Estimated audio peak at {mmssTenth(a.peak_s)}</span>}
+                </span>
+                <ListenBtn t={reviewStart(a)} listen={listen} />
               </li>
             ))}
           </ul>
