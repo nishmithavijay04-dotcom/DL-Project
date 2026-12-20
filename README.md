@@ -44,11 +44,11 @@ The [FSD50K full-run notebook](notebooks/AcousticGuard_FSD50K_Full_Run.ipynb) tr
 
 The trained head reached **0.5613 mAP** across the full FSD50K vocabulary. In a small mixed-audio test, the focused recheck recovered **3 of 6** mixed gunshot effects, compared with **0 of 6** using regular windows. Neither pass raised a gunfire alert on the seven controls. Three quieter mixes still missed. Alerts are prompts for human review, and field performance needs further evaluation. See the [mixed-audio report](reports/evaluation/fsd50k_mixed_audio.md) and the [SONYC training notebook](notebooks/AcousticGuard_SONYC_PANNs.ipynb).
 
-## Original Streamlit prototype
+## Anomaly detector training
 
-The original prototype uses a custom 10-class UrbanSound8K CNN with softmax, the autoencoder, and relative noise measurements. Its older heatmaps, CSV exports, and UrbanSound8K experiments are retained for comparison. Run this version from the repository root with `streamlit run app/streamlit_app.py`.
+The deployed autoencoder uses the [saved anomaly threshold](models/thresholds/anomaly_threshold.json). Its [threshold evaluation](reports/evaluation/anomaly_recalibrated_max_fold10.json) describes the validation setup and held-out results. The [UrbanSound8K data preparation](scripts/prepare_urbansound8k.py) and [autoencoder training script](src/anomaly/train.py) support retraining.
 
-The original training and evaluation entry points are `scripts/prepare_urbansound8k.py`, `src.classification.train_urbansound8k`, `src.anomaly.train`, and `src.evaluation.robustness`. The [evaluation directory](reports/evaluation) contains the per-fold reports.
+The [archived project snapshot](https://github.com/nishmithavijay04-dotcom/DL-Project/tree/6f50f05) contains the original Streamlit prototype and its classifier experiments.
 
 ## Project layout
 
@@ -60,4 +60,3 @@ The original training and evaluation entry points are `scripts/prepare_urbansoun
 | [src/anomaly/](src/anomaly) and [src/noise_monitoring/](src/noise_monitoring) | Reconstruction-based anomaly scoring and relative noise measurements |
 | [models/](models) and [notebooks/](notebooks) | Saved checkpoints and training notebooks |
 | [reports/evaluation/](reports/evaluation) | Model and mixed-audio evaluation |
-| [app/streamlit_app.py](app/streamlit_app.py) | Original Streamlit prototype |

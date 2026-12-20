@@ -26,9 +26,8 @@ from src.integration.transients import IMPULSIVE_HAZARDS, review_impulses, trans
 from src.preprocessing.audio_loader import load_audio, segment_windows  # noqa: E402
 
 cfg = load_config()
-cfg["models"]["classifier"] = "models/classifier/_replaced_by_panns.pt"   # old 10-class CNN switched off
-pipe = AcousticGuardPipeline(cfg)                                          # noise + anomaly modules
-pipe.load_warnings = [w for w in pipe.load_warnings if "Classifier" not in w]
+cfg["models"]["classifier"] = None  # The API uses the PANNs taggers below.
+pipe = AcousticGuardPipeline(cfg)
 tagger = PannsTagger(device=str(pipe.device))
 trained_taggers = {}
 for dataset in ("sonyc", "fsd50k"):

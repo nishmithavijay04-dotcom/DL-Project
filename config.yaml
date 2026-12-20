@@ -96,7 +96,7 @@ decision:
 
 # ---- Trained models used by the pipeline / dashboard ------------------------
 models:
-  classifier: models/classifier/urbansound8k/fold10/best.pt
+  classifier: null                      # The API loads its PANNs classifiers separately.
   anomaly: models/anomaly_detector/autoencoder.pt
   anomaly_threshold: models/thresholds/anomaly_threshold.json
 

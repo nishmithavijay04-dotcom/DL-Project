@@ -42,11 +42,12 @@ class AcousticGuardPipeline:
     # ------------------------------------------------------------------ models
     def _load_models(self):
         m = self.cfg["models"]
-        cp = resolve(m["classifier"])
-        if cp.exists():
-            self.classifier, self.cls_meta = load_classifier(cp, self.device)
-        else:
-            self.load_warnings.append(f"Classifier not found ({m['classifier']}): sound-event module disabled.")
+        if m.get("classifier"):
+            cp = resolve(m["classifier"])
+            if cp.is_file():
+                self.classifier, self.cls_meta = load_classifier(cp, self.device)
+            else:
+                self.load_warnings.append(f"Classifier not found ({cp}): sound-event module disabled.")
         ap, tp = resolve(m["anomaly"]), resolve(m["anomaly_threshold"])
         if ap.exists() and tp.exists():
             self.detector = AnomalyDetector.from_files(ap, tp, self.device)
